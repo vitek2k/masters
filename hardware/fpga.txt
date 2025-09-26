@@ -1,0 +1,56 @@
+in order to install Vitis AI and run the docker on your Linux, visit:
+https://github.com/Xilinx/Vitis-AI
+https://xilinx.github.io/kria-apps-docs/kv260/2022.1/build/html/docs/build_vitis_platform.html
+
+
+"""lstm export"""
+import tf2onnx
+import tensorflow as tf
+
+model = tf.keras.models.load_model("my_model.h5")
+spec = (tf.TensorSpec((1, SEQ_LEN, INPUT_DIM), tf.float32, name="input"),)
+
+onnx_model, _ = tf2onnx.convert.from_keras(model, input_signature=[spec], opset=16)
+onnx.save_model(onnx_model, "model_lstm.onnx"
+
+
+vai_c_xir \
+   --model model_lstm.onnx \
+   --arch ./arch.json \
+   --output ./ \
+   --net_name model_lstm
+
+
+"""tcn export"""
+
+
+vai_q_onnx quantize --input_model tcn_model.onnx --output_dir quantized_model \
+                    --calib_data calib_dataset/
+vai_c_xir -x quantized_model/model.onnx \
+          -a <arch.json for KV260> \
+          -o ./compiled \
+          -n tcn_deploy
+
+
+
+
+import torch
+dummy = torch.randn(1, C, L)     
+torch.onnx.export(model.eval(), dummy, "tcn_model.onnx",
+                  input_names=["input"], output_names=["output"],
+                  opset_version=14, dynamic_axes={"input":[2],"output":[1]})
+
+python quantize.py --model tcn_model.pth --output_dir quantized_model \
+  --calib_dataset calib_dataset/ --config quant_config.json
+
+or (vai_q_onnx quantize --input_model tcn_model.onnx --output_dir quantized_onxx \
+  --calib_data calib_dataset/)
+
+
+vai_c_xir -x quantized_model.onnx \
+          -a /opt/vitis_ai/compiler/arch/DPUCZDX8G/<target_folder>/arch.json \
+          -o ./compiled \
+          -n tcn_deploy
+
+
+python3 run_inference.py --model compiled/tcn_deploy.xmodel --input sample_input.npy

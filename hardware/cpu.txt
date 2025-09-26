@@ -1,0 +1,9 @@
+working the same as with GPU, the only changes:
+
+>no calculations speedup used as in GPU:
+# Calculations speedup on GPU (XLA)
+tf.config.optimizer.set_jit(True)
+
+>not including with td.device('/GPU:0)
+
+  
